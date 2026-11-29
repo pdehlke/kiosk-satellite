@@ -108,3 +108,8 @@ five minutes without a touch.
 Bump `VERSION` at the top of `dist/kiosk-satellite-card.js`, and the `?v=` on its `icons.js`
 import to the same value, then run `tools/deploy.sh`. The script refuses to deploy if the two differ. It needs
 `$HA_EDIT_KEY` and `$HA_TOKEN` and the SSH add-on running.
+
+## License
+
+MIT, see [LICENSE](LICENSE). `dist/icons.js` is generated from [Lucide](https://lucide.dev) icons,
+which are under the ISC license; their notice is kept at the top of that file.
