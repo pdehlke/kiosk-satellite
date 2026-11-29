@@ -1,0 +1,68 @@
+# Kiosk Satellite: dark navy glass with a cyan accent, amber for media and orange for heat.
+# Matches the kiosk-satellite-card palette so more-info dialogs and the HA chrome around the card
+# read as the same design. Derived from the Noctis palette (navy + cyan), retuned to the darker,
+# lower-contrast surfaces of the card.
+Kiosk Satellite:
+  # Typography
+  primary-font-family: "'Goudy Bookletter 1911', Georgia, serif"
+  paper-font-common-base_-_font-family: "var(--primary-font-family)"
+
+  # Core palette
+  primary-color: "#22d3ee"
+  accent-color: "#fcd34d"
+  dark-primary-color: "#0e7490"
+  light-primary-color: "#67e8f9"
+  primary-text-color: "#f1f5f9"
+  secondary-text-color: "#94a3b8"
+  disabled-text-color: "#64748b"
+  text-primary-color: "#05080c"
+  divider-color: "rgba(148, 163, 184, 0.12)"
+  error-color: "#f87171"
+  warning-color: "#fb923c"
+  success-color: "#34d399"
+  info-color: "#60a5fa"
+
+  # Surfaces
+  primary-background-color: "#05080c"
+  secondary-background-color: "#0d1218"
+  lovelace-background: "radial-gradient(60% 55% at 100% 100%, rgba(76, 54, 120, 0.22), transparent 70%), #05080c"
+  card-background-color: "rgba(18, 24, 33, 0.92)"
+  ha-card-background: "rgba(18, 24, 33, 0.72)"
+  ha-card-border-radius: "20px"
+  ha-card-border-color: "rgba(148, 163, 184, 0.10)"
+  ha-card-box-shadow: "0 10px 30px rgba(0, 0, 0, 0.25)"
+  ha-dialog-border-radius: "24px"
+  mdc-theme-surface: "#111821"
+  dialog-backdrop-filter: "blur(6px)"
+
+  # App header and sidebar
+  app-header-background-color: "#05080c"
+  app-header-text-color: "#f1f5f9"
+  sidebar-background-color: "#0a1016"
+  sidebar-text-color: "#94a3b8"
+  sidebar-selected-text-color: "#22d3ee"
+  sidebar-selected-icon-color: "#22d3ee"
+  sidebar-icon-color: "#64748b"
+
+  # States
+  state-icon-color: "#94a3b8"
+  state-active-color: "#22d3ee"
+  state-light-active-color: "#22d3ee"
+  state-switch-active-color: "#22d3ee"
+  state-media_player-active-color: "#fcd34d"
+  state-climate-heat-color: "#fb923c"
+  state-climate-cool-color: "#60a5fa"
+  state-climate-heat_cool-color: "#fb923c"
+  state-lock-locked-color: "#22d3ee"
+  state-lock-unlocked-color: "#fb923c"
+
+  # Controls
+  switch-checked-color: "#22d3ee"
+  switch-checked-button-color: "#f8fafc"
+  switch-checked-track-color: "#0e7490"
+  switch-unchecked-button-color: "#8b95a7"
+  switch-unchecked-track-color: "#1e293b"
+  slider-color: "#22d3ee"
+  slider-bar-color: "rgba(148, 163, 184, 0.18)"
+  input-fill-color: "rgba(148, 163, 184, 0.06)"
+  codemirror-property: "#22d3ee"
