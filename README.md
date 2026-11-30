@@ -32,7 +32,12 @@ Design decisions, rejected alternatives and verification are recorded in the hom
 type: custom:kiosk-satellite-card
 title: Home Control
 rooms: [living_room, kitchen, office]     # area ids in sidebar order; default: areas with lights
-favorites: [light.kitchen_island]          # "Shown on Home" tiles
+favorites:                                 # "Shown on Home" tiles
+  - light.kitchen_island
+  - entity: light.dinner_only              # tile shows this entity's state
+    name: Dinner Lights                    # optional label override
+    tap: scene.dinner_lights               # a tap runs this scene or script instead of toggling;
+                                           # a scene's members drive the count and state line
 climates:                                  # default: every climate entity
   - entity: climate.north
     name: North Zone

@@ -10,9 +10,9 @@
 
 // The ?v= must equal VERSION: without it a browser keeps a cached icons.js after a deploy and new
 // icons render as the fallback. tools/deploy.sh refuses to run when they differ.
-import { ICONS } from "./icons.js?v=2026.11.30.1";
+import { ICONS } from "./icons.js?v=2026.11.30.4";
 
-const VERSION = "2026.11.30.1";
+const VERSION = "2026.11.30.4";
 const DESIGN_W = 1024;
 const SS_WAKE_START = ["pointerdown", "touchstart", "mousedown"];
 const SS_WAKE_END = ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup"];
@@ -558,7 +558,7 @@ class KioskSatelliteCard extends HTMLElement {
           ${this._renderClimateCard()}
           <div class="section-label">Shown on Home</div>
           <div class="tile-grid fav">
-            ${(this._config.favorites || []).filter((id) => this._hass.states[id]).map((id) => this._renderTile(id, true)).join("") || `<div class="empty">Add <code>favorites:</code> to the card config.</div>`}
+            ${(this._config.favorites || []).map((f) => (typeof f === "string" ? { entity: f } : f)).filter((f) => this._hass.states[f.entity]).map((f) => this._renderTile(f.entity, true, f.tap, f.name)).join("") || `<div class="empty">Add <code>favorites:</code> to the card config.</div>`}
           </div>
         </div>
       </div>`;
@@ -821,12 +821,15 @@ class KioskSatelliteCard extends HTMLElement {
     return "power";
   }
 
-  _renderTile(id, withArea = false) {
+  // tap names a scene or script that a tap on the tile runs in place of toggling the entity. A
+  // scene's members then stand in for the entity's own in the count, the state line and the glow.
+  _renderTile(id, withArea = false, tap = null, name = null) {
     const s = this._st(id);
     const d = id.split(".")[0];
     const un = this._unavail(s);
-    const group = this._isGroup(s) ? s.attributes.entity_id : null;
-    const on = !un && this._isOn(s);
+    const sceneMembers = tap?.startsWith("scene.") ? this._st(tap)?.attributes.entity_id : null;
+    const group = sceneMembers || (this._isGroup(s) ? s.attributes.entity_id : null);
+    const on = !un && (sceneMembers ? sceneMembers.some((m) => this._st(m)?.state === "on") : this._isOn(s));
     const modes = s?.attributes.supported_color_modes || [];
     const dimmable = d === "light" && modes.some((m) => m !== "onoff");
     const color = d === "light" && modes.some((m) => ["hs", "xy", "rgb", "rgbw", "rgbww", "color_temp"].includes(m));
@@ -842,14 +845,14 @@ class KioskSatelliteCard extends HTMLElement {
     else state = "Off";
     const area = withArea ? this._areaName(this._areaOf(id)) : "";
     return `
-      <div class="tile ${on ? "on" : ""} ${un ? "unavail" : ""} ${dimmable ? "has-slider" : ""}" data-action="toggle" data-entity="${esc(id)}">
+      <div class="tile ${on ? "on" : ""} ${un ? "unavail" : ""} ${dimmable ? "has-slider" : ""}" data-action="${tap ? "activate" : "toggle"}" data-entity="${esc(tap || id)}">
         <div class="tile-top">
           <span class="tile-ic ${color ? "rainbow" : ""} ${on ? "on" : ""}">${ic(this._tileIcon(id, s))}${group ? `<i class="badge">${group.length}</i>` : ""}</span>
           <button class="dots" data-action="more" data-entity="${esc(id)}" aria-label="More">${ic("ellipsis")}</button>
         </div>
         <div class="tile-body">
           ${area ? `<small class="tile-area">${esc(area)}</small>` : ""}
-          <b class="tile-name">${esc(this._name(id))}</b>
+          <b class="tile-name">${esc(name || this._name(id))}</b>
           <span class="tile-state">${esc(state)}</span>
           ${dimmable ? `<input type="range" class="slider" min="1" max="100" value="${pct}" data-action="brightness" data-entity="${esc(id)}" style="--p:${pct}%">` : ""}
         </div>
@@ -1784,6 +1787,9 @@ KioskSatelliteCard.prototype._actions = {
     } else {
       this._call("homeassistant", "toggle", {}, { entity_id: id });
     }
+  },
+  activate(el, id) {
+    this._call("homeassistant", "turn_on", {}, { entity_id: id });
   },
   more(el, id) {
     this._moreInfo(id);
