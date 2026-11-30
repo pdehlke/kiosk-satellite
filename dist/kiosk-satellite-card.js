@@ -10,9 +10,9 @@
 
 // The ?v= must equal VERSION: without it a browser keeps a cached icons.js after a deploy and new
 // icons render as the fallback. tools/deploy.sh refuses to run when they differ.
-import { ICONS } from "./icons.js?v=2026.11.29.1";
+import { ICONS } from "./icons.js?v=2026.11.30.1";
 
-const VERSION = "2026.11.29.1";
+const VERSION = "2026.11.30.1";
 const DESIGN_W = 1024;
 const SS_WAKE_START = ["pointerdown", "touchstart", "mousedown"];
 const SS_WAKE_END = ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup"];
@@ -710,11 +710,12 @@ class KioskSatelliteCard extends HTMLElement {
     const fmt = (v) => (v == null ? "--" : Math.abs(v).toFixed(1));
     const solar = kw(pw.solar), house = kw(pw.house), grid = kw(pw.grid);
     const gridLabel = grid == null ? "Grid" : grid < 0 ? "Exporting" : grid > 0 ? "Importing" : "Grid";
+    const gridTone = grid == null || grid === 0 ? "" : grid < 0 ? " pos" : " neg";
     return `
       <button class="card summary power" data-action="${pw.today ? "power-today" : "more"}" data-entity="${esc(pw.solar)}">
         <span class="pw solar"><b>${fmt(solar)}<i>kW</i></b><small>Solar</small></span>
         <span class="pw house"><b>${fmt(house)}<i>kW</i></b><small>House</small></span>
-        <span class="pw grid"><b>${fmt(grid)}<i>kW</i></b><small>${gridLabel}</small></span>
+        <span class="pw grid${gridTone}"><b>${fmt(grid)}<i>kW</i></b><small>${gridLabel}</small></span>
       </button>`;
   }
 
@@ -2289,6 +2290,8 @@ small { display: block; }
 .pw.solar b { color: #f9a825; }
 .pw.house b { color: #42a5f5; }
 .pw.grid b { color: #ab47bc; }
+.pw.grid.pos b { color: #34d399; }
+.pw.grid.neg b { color: #f87171; }
 .modal.m-power { width: 420px; }
 .nas-row.net b.pos { color: #34d399; }
 .nas-row.net b.neg { color: #f87171; }
