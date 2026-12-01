@@ -10,9 +10,9 @@
 
 // The ?v= must equal VERSION: without it a browser keeps a cached icons.js after a deploy and new
 // icons render as the fallback. tools/deploy.sh refuses to run when they differ.
-import { ICONS } from "./icons.js?v=2026.11.30.4";
+import { ICONS } from "./icons.js?v=2026.12.01.3";
 
-const VERSION = "2026.11.30.4";
+const VERSION = "2026.12.01.3";
 const DESIGN_W = 1024;
 const SS_WAKE_START = ["pointerdown", "touchstart", "mousedown"];
 const SS_WAKE_END = ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup"];
@@ -476,9 +476,10 @@ class KioskSatelliteCard extends HTMLElement {
 
   _renderSidebar() {
     const rooms = this._rooms();
-    const item = (view, icon, label, badge = "", alert = false) => `
-      <button class="nav ${this._view === view ? "active" : ""} ${alert ? "alert" : ""}" data-action="view" data-view="${esc(view)}">
-        <span class="nav-ic">${ic(icon)}</span><span class="nav-label">${esc(label)}</span>${badge ? `<span class="nav-badge">${esc(badge)}</span>` : ""}
+    // dot is a status colour class, shown after the badge when both are present.
+    const item = (view, icon, label, badge = "", dot = "") => `
+      <button class="nav ${this._view === view ? "active" : ""}" data-action="view" data-view="${esc(view)}">
+        <span class="nav-ic">${ic(icon)}</span><span class="nav-label">${esc(label)}</span>${badge ? `<span class="nav-badge">${esc(badge)}</span>` : ""}${dot ? `<i class="nav-dot ${dot}"></i>` : ""}
       </button>`;
     const extras = [item("scenes", "sparkles", "Scenes")];
     if (this._config.av) {
@@ -489,12 +490,16 @@ class KioskSatelliteCard extends HTMLElement {
       extras.push(item("tv", "tv", "TV", this._tvLit() ? "On" : ""));
     }
     if (this._config.irrigation) {
-      const on = this._config.irrigation.zones.filter((z) => this._isOn(this._st(z.entity))).length;
-      extras.push(item("irrigation", "droplets", "Irrigation", on || ""));
+      const zones = this._config.irrigation.zones.map((z) => this._st(z.entity));
+      const on = zones.filter((s) => this._isOn(s)).length;
+      // A zone whose switch is unavailable is the one the Irrigation page shows as Disabled.
+      const disabled = zones.some((s) => this._unavail(s));
+      extras.push(item("irrigation", "droplets", "Irrigation", on || "", disabled ? "d-critical" : ""));
     }
     if (this._showNas()) {
-      const alert = ["Attention", "Critical"].includes(this._st(this._config.nas.health)?.state);
-      extras.push(item("nas", "hard-drive", "NAS", alert ? "!" : "", alert));
+      const health = this._st(this._config.nas.health)?.state;
+      const dot = { Healthy: "d-healthy", Attention: "d-attention", Critical: "d-critical" }[health] || "d-unknown";
+      extras.push(item("nas", "hard-drive", "NAS", "", dot));
     }
     const p = this._activePlayer();
     const ps = this._st(p);
@@ -509,7 +514,7 @@ class KioskSatelliteCard extends HTMLElement {
         <div class="brand">${esc(this._config.title)}</div>
         <nav class="nav-list">
           ${item("home", "house", "Home")}
-          ${rooms.map((a) => item(`room:${a}`, this._areaIcon(a), this._areaName(a))).join("")}
+          ${rooms.map((a) => item(`room:${a}`, this._areaIcon(a), this._areaName(a), this._roomLightsOn(a) || "")).join("")}
           <i class="nav-sep"></i>
           ${extras.join("")}
         </nav>
@@ -882,11 +887,16 @@ class KioskSatelliteCard extends HTMLElement {
     return { climate, audio, tv, fan, lights, plugs, temp, hum };
   }
 
+  // Light groups are left out so a lit member is not counted twice.
+  _roomLightsOn(area) {
+    return this._roomParts(area).lights.filter((l) => !this._isGroup(this._st(l)) && this._st(l)?.state === "on").length;
+  }
+
   _renderRoom(area) {
     const p = this._roomParts(area);
     const now = new Date();
     const singles = p.lights.filter((l) => !this._isGroup(this._st(l)));
-    const onCount = singles.filter((l) => this._st(l)?.state === "on").length;
+    const onCount = this._roomLightsOn(area);
     const anyOn = onCount > 0;
 
     // Sensor card: prefer real sensors, fall back to the room's thermostat readings.
@@ -2185,8 +2195,12 @@ small { display: block; }
 .nav-list.compact .nav-ic .i { width: 15px; height: 15px; }
 .nav-sep { display: block; height: 1px; background: var(--line); margin: 2px 8px; flex: none; }
 .nav-badge { margin-left: auto; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: rgba(34,211,238,.16); color: var(--teal); font-size: 10.5px; font-weight: 600; display: grid; place-items: center; flex: none; }
-.nav.alert .nav-ic { color: #ff5252; background: rgba(255,82,82,.14); }
-.nav.alert .nav-badge { background: rgba(255,82,82,.18); color: #ff5252; }
+.nav-badge + .nav-dot { margin-left: 6px; }
+.nav-dot { margin-left: auto; margin-right: 6px; width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.nav-dot.d-healthy { background: #3fd49a; box-shadow: 0 0 6px rgba(63,212,154,.6); }
+.nav-dot.d-attention { background: #ffc107; box-shadow: 0 0 6px rgba(255,193,7,.6); }
+.nav-dot.d-critical { background: #ff5252; box-shadow: 0 0 6px rgba(255,82,82,.6); }
+.nav-dot.d-unknown { background: var(--text-2); }
 .nav-list.overflow { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,.35) transparent; padding-bottom: 14px;
   -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
 .nav-list.overflow::-webkit-scrollbar { display: block; width: 4px; }
