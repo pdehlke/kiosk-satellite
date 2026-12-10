@@ -32,7 +32,7 @@ Design decisions, rejected alternatives and verification are recorded in the hom
 type: custom:kiosk-satellite-card
 title: Home Control
 rooms: [living_room, kitchen, office]     # area ids in sidebar order; default: areas with lights
-favorites:                                 # "Shown on Home" tiles
+favorites:                                 # "Lights" tiles
   - light.kitchen_island
   - entity: light.dinner_only              # tile shows this entity's state
     name: Dinner Lights                    # optional label override

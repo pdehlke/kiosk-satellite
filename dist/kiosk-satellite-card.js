@@ -10,9 +10,9 @@
 
 // The ?v= must equal VERSION: without it a browser keeps a cached icons.js after a deploy and new
 // icons render as the fallback. tools/deploy.sh refuses to run when they differ.
-import { ICONS } from "./icons.js?v=2026.12.01.3";
+import { ICONS } from "./icons.js?v=2026.12.03.1";
 
-const VERSION = "2026.12.01.3";
+const VERSION = "2026.12.03.1";
 const DESIGN_W = 1024;
 const SS_WAKE_START = ["pointerdown", "touchstart", "mousedown"];
 const SS_WAKE_END = ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup"];
@@ -561,7 +561,7 @@ class KioskSatelliteCard extends HTMLElement {
             ${this._config.power ? this._renderPowerCard() : this._renderLockCard()}
           </div>
           ${this._renderClimateCard()}
-          <div class="section-label">Shown on Home</div>
+          <div class="section-label">Lights</div>
           <div class="tile-grid fav">
             ${(this._config.favorites || []).map((f) => (typeof f === "string" ? { entity: f } : f)).filter((f) => this._hass.states[f.entity]).map((f) => this._renderTile(f.entity, true, f.tap, f.name)).join("") || `<div class="empty">Add <code>favorites:</code> to the card config.</div>`}
           </div>
