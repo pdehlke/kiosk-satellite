@@ -10,9 +10,9 @@
 
 // The ?v= must equal VERSION: without it a browser keeps a cached icons.js after a deploy and new
 // icons render as the fallback. tools/deploy.sh refuses to run when they differ.
-import { ICONS } from "./icons.js?v=2026.12.03.1";
+import { ICONS } from "./icons.js?v=2026.12.10.2";
 
-const VERSION = "2026.12.03.1";
+const VERSION = "2026.12.10.2";
 const DESIGN_W = 1024;
 const SS_WAKE_START = ["pointerdown", "touchstart", "mousedown"];
 const SS_WAKE_END = ["pointerup", "pointercancel", "touchend", "touchcancel", "mouseup"];
@@ -442,6 +442,7 @@ class KioskSatelliteCard extends HTMLElement {
     if (this._holdRender || this._holdSelect) return;
     this._used = new Set();
     const music = this._view === "music";
+    const modal = this._modal ? this._renderModal() : "";
     const html = `
       <style>${STYLES}</style>
       <div class="stage ${music ? "music-mode" : ""} ${this._dim ? "dimmed" : ""}">
@@ -450,7 +451,7 @@ class KioskSatelliteCard extends HTMLElement {
           ${this._renderSidebar()}
           <main class="main">${this._renderView()}</main>
         </div>`}
-        ${this._modal ? this._renderModal() : ""}
+        ${modal}
         ${this._ringing ? this._renderRinging() : ""}
         ${this._dim === "blank" ? `<button class="dim-overlay blank" data-action="undim" aria-label="Tap to wake"></button>`
           : this._dim ? `<button class="dim-overlay" data-action="undim"><span data-clock="big">${this._clockHTML(new Date())}</span><small>Tap to wake</small></button>` : ""}
@@ -458,8 +459,22 @@ class KioskSatelliteCard extends HTMLElement {
     // Rewriting the markup resets the room list to the top, which would undo a scroll on every
     // state update, so carry its position across.
     const scrolled = this.shadowRoot.querySelector(".nav-list")?.scrollTop || 0;
+    // An open modal whose markup has not changed keeps its old nodes. Rebuilding it on every
+    // state update reloaded the browse grid's images and reset its scroll, and the plugs' power
+    // sensors alone trigger a repaint about once a second.
+    const keep = modal && modal === this._modalHTML ? this.shadowRoot.querySelector(".scrim") : null;
+    const modalScroll = keep?.querySelector(".modal")?.scrollTop || 0;
     this.shadowRoot.innerHTML = html;
+    if (keep) this.shadowRoot.querySelector(".scrim").replaceWith(keep);
+    // The entry animation plays once per opening. Re-inserted or rebuilt, a modal would replay it
+    // on every repaint and blink.
+    if (this._modal && this._modal === this._modalShown) this.shadowRoot.querySelector(".scrim")?.classList.add("settled");
+    this._modalHTML = modal;
+    this._modalShown = this._modal;
     this._fit();
+    // After _fit, for the modal as for the room list: until the stage is sized the modal is taller,
+    // and a restored scrollTop clamps short of the bottom of the browse grid.
+    if (keep) keep.querySelector(".modal").scrollTop = modalScroll;
     // After _fit: until the stage is sized the list does not overflow and scrollTop clamps to 0.
     const list = this.shadowRoot.querySelector(".nav-list");
     if (list) {
@@ -2476,6 +2491,7 @@ small { display: block; }
 
 /* modals */
 .scrim { position: absolute; inset: 0; z-index: 10; display: grid; place-items: center; background: rgba(2,4,8,.55); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: fade .18s ease-out; }
+.scrim.settled, .scrim.settled .modal { animation: none; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
 .modal { width: 664px; max-height: calc(100% - 48px); overflow-y: auto; padding: 18px; border-radius: 24px; background: linear-gradient(180deg, rgba(24, 30, 42, .96), rgba(14, 18, 26, .97)); border: 1px solid var(--line-2); box-shadow: 0 30px 80px rgba(0,0,0,.6); animation: pop .2s ease-out; scrollbar-width: none; }
